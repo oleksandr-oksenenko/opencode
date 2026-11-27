@@ -34,7 +34,8 @@ import {
   type SidebarStatus,
   type SidebarViewState,
 } from "./sidebar-view"
-import { SpaceMenuItem, useSpaces } from "@/fork/spaces/section"
+import { useSpaces } from "@/fork/spaces/data"
+import { SpaceMenuItem } from "@/fork/spaces/section"
 import "./tab-nav.css"
 
 const ViewState = Persistence.struct({
@@ -286,7 +287,7 @@ export function SidebarCustomized(props: {
       })
     })
 
-    return [...openRows, ...sessionRows].filter((row) => !row.session || !spaces.members(row.server)?.has(row.session.id))
+    return [...openRows, ...sessionRows].filter((row) => !row.session || !spaces.isMember(row.server, row.session.id))
   })
 
   const result = createMemo(() => sidebarView(rows(), state()))

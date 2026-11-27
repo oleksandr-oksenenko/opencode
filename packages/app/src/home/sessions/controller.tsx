@@ -26,6 +26,8 @@ import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
 import { sessionTreeIDs } from "@/session/requests/session-request-tree"
 import { pathKey } from "@/workspaces/path-key"
 import { createSessionExporter } from "@/session/commands/export-session"
+import { useSpaces } from "@/fork/spaces/data"
+import { spaceMarkOf } from "@/fork/spaces/model"
 import {
   createSessionDeleteState,
   selectSessionDeleteView,
@@ -232,6 +234,8 @@ export function createHomeSessionsController(home: HomeController) {
     projectSessionsQuery(home.server.focused(), home.server.focusedContext(), projectDirectories()),
   )
 
+  const spaces = useSpaces()
+
   const indexedSessions = createMemo(() => {
     const ctx = home.server.focusedContext()
     const conn = home.server.focused()
@@ -244,7 +248,7 @@ export function createHomeSessionsController(home: HomeController) {
           [...fetchedSessions(), ...(scoped.isPending ? [] : (scoped.data?.().sessions ?? []))],
           ctx.data.session.known(),
         ),
-      ),
+      ).filter((session) => !spaces.isMember(ServerConnection.key(conn), session.id) || !!spaceMarkOf(session)),
       HOME_SESSION_LIMIT,
       Date.now(),
     )

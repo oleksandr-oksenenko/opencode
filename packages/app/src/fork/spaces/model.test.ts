@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { SessionInfo } from "@opencode/client/promise"
-import { spaceMarkOf, spaceName, spaceTrees, withSpaceMark } from "./model"
+import { spaceIDOf, spaceMarkOf, spaceName, spaceTrees, withSpaceMark } from "./model"
 
 let clock = 0
 function session(id: string, extra: { parentID?: string; space?: object; spaceID?: string; archived?: boolean } = {}) {
@@ -63,6 +63,15 @@ describe("spaceTrees", () => {
     expect(members.size).toBe(0)
   })
 
+  test("the space with the latest activity comes first", () => {
+    const { trees } = spaceTrees([
+      session("old", { space: {} }),
+      session("new", { space: {} }),
+      session("busy-worker", { parentID: "old" }),
+    ])
+    expect(trees.map((tree) => tree.space.id)).toEqual(["old", "new"])
+  })
+
   test("a child session is never a space of its own", () => {
     const { trees } = spaceTrees([session("lead"), session("child", { parentID: "lead", space: {} })])
     expect(trees).toHaveLength(0)
@@ -73,7 +82,7 @@ describe("space marks", () => {
   test("marking and unmarking keep the rest of the metadata", () => {
     const base = { ...session("s"), metadata: { other: 1, orchestrator: { task: {} } } } as unknown as SessionInfo
     const marked = withSpaceMark(base, { name: "A" })
-    expect(marked as unknown).toEqual({ other: 1, orchestrator: { task: {}, space: { name: "A" } } })
+    expect(marked as unknown).toEqual({ other: 1, orchestrator: { task: {}, space: { v: 1, name: "A" } } })
     expect(spaceMarkOf({ ...base, metadata: marked } as SessionInfo)).toEqual({ name: "A" })
     expect(withSpaceMark({ ...base, metadata: marked } as SessionInfo, undefined) as unknown).toEqual({
       other: 1,
@@ -84,4 +93,17 @@ describe("space marks", () => {
   test("a space without a name takes the session title", () => {
     expect(spaceName({ space: session("Fix the build"), mark: {} })).toBe("Fix the build")
   })
+})
+
+const contract: { name: string; metadata: unknown; space: unknown; spaceID: unknown }[] = await Bun.file(
+  new URL("./contract.fixture.json", import.meta.url),
+).json()
+
+describe("metadata contract shared with the orchestrator plugin", () => {
+  for (const item of contract)
+    test(item.name, () => {
+      const target = { metadata: item.metadata } as SessionInfo
+      expect((spaceMarkOf(target) ?? null) as unknown).toEqual(item.space)
+      expect(spaceIDOf(target) ?? null).toEqual(item.spaceID as string | null)
+    })
 })

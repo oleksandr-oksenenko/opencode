@@ -1,0 +1,44 @@
+[
+  {
+    "name": "space with name and goal",
+    "metadata": { "orchestrator": { "space": { "v": 1, "name": "A", "goal": "G" } } },
+    "space": { "name": "A", "goal": "G" },
+    "spaceID": null
+  },
+  {
+    "name": "space written before versions",
+    "metadata": { "orchestrator": { "space": { "name": "A" } } },
+    "space": { "name": "A" },
+    "spaceID": null
+  },
+  {
+    "name": "space with no name yet",
+    "metadata": { "orchestrator": { "space": { "v": 1 } } },
+    "space": {},
+    "spaceID": null
+  },
+  {
+    "name": "session tagged into a space",
+    "metadata": { "orchestrator": { "spaceID": "ses_x", "task": {} } },
+    "space": null,
+    "spaceID": "ses_x"
+  },
+  {
+    "name": "unknown newer version is ignored",
+    "metadata": { "orchestrator": { "space": { "v": 2, "name": "A" } } },
+    "space": null,
+    "spaceID": null
+  },
+  {
+    "name": "wrong types are ignored",
+    "metadata": { "orchestrator": { "space": "yes", "spaceID": 5 } },
+    "space": null,
+    "spaceID": null
+  },
+  {
+    "name": "no metadata",
+    "metadata": null,
+    "space": null,
+    "spaceID": null
+  }
+]

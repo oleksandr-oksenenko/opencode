@@ -44,6 +44,8 @@ import { pinnedRefs, pinKey } from "@/shell/tabs/pins"
 import { usePins } from "./pinned-area"
 import { createSessionRowNavigation } from "./tab-strip"
 import { isAttachment } from "@/composer/prompt-parts"
+import { useSpaces } from "@/fork/spaces/data"
+import { SpaceMenuItem, SpacesSection } from "@/fork/spaces/section"
 
 const RECENT_LIMIT = 10
 
@@ -66,6 +68,7 @@ export function SidebarInbox() {
   const layout = useLayout()
   const global = useGlobal()
   const pins = usePins()
+  const spaces = useSpaces()
 
   const exporter = createSessionExporter()
 
@@ -127,7 +130,7 @@ export function SidebarInbox() {
   const pinned = (entry: InboxEntry) => pins.pinned(pinRef(entry))
 
   const sections = createMemo(() => {
-    const list = inbox.entries()
+    const list = inbox.entries().filter((entry) => !spaces.isMember(entry.server, entry.session.id))
 
     // Pins are shared with the other sidebar layouts. They lead Recent in their own order, whatever the session's state.
     const order = new Map(pinnedRefs(pins.state).map((ref, index) => [pinKey(ref), index]))
@@ -295,6 +298,7 @@ export function SidebarInbox() {
               pinned={pinned(entry())}
               actions={
                 <>
+                  <SpaceMenuItem server={entry().server} session={entry().session} />
                   <Menu.Item
                     onSelect={() => (pinned(entry()) ? pins.unpin(pinRef(entry())) : pins.pin(pinRef(entry())))}
                   >
@@ -637,6 +641,7 @@ export function InboxSessionList(props: {
                 data-scrollable
                 class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-1"
               >
+                <SpacesSection placement="inbox" />
                 <Show when={props.current.count > 0}>
                   <div class="flex shrink-0 flex-col gap-0.5 pb-2.5">{props.current.rows()}</div>
                 </Show>

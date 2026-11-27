@@ -1,6 +1,10 @@
 // Fork: spaces. A space is a top-level session marked in its metadata (`orchestrator.space`). Its tree is every
 // session below it, plus sessions anywhere, in any project, tagged with its ID (`orchestrator.spaceID`) and what is
 // below those. Members stay in the tree until archived. Pure logic, so the sidebar section and tests share it.
+//
+// The metadata is a contract with the orchestrator plugin (opencode-plugins/packages/orchestrator), which writes the
+// same keys: `orchestrator.space = { v: 1, name?, goal? }` and `orchestrator.spaceID`. Both repos test their reader
+// against `contract.fixture.json`; keep the plugin's copy byte-identical.
 import type { SessionInfo } from "@opencode/client/promise"
 
 export type SpaceMark = { name?: string; goal?: string }
@@ -9,16 +13,20 @@ export type SpaceNode = { session: SessionInfo; depth: number }
 
 export type SpaceTree = { space: SessionInfo; mark: SpaceMark; nodes: SpaceNode[] }
 
-const orchestrator = (session: SessionInfo) => session.metadata?.orchestrator as Record<string, unknown> | undefined
+const orchestrator = (session: Pick<SessionInfo, "metadata">) => session.metadata?.orchestrator as Record<string, unknown> | undefined
 
-export function spaceMarkOf(session: SessionInfo): SpaceMark | undefined {
+/** The contract version this reader understands. A mark without `v` predates versions and reads as 1. */
+export const SPACE_MARK_VERSION = 1
+
+export function spaceMarkOf(session: Pick<SessionInfo, "metadata">): SpaceMark | undefined {
   const mark = orchestrator(session)?.space
-  if (!mark || typeof mark !== "object") return
-  const { name, goal } = mark as Record<string, unknown>
+  if (!mark || typeof mark !== "object" || Array.isArray(mark)) return
+  const { v, name, goal } = mark as Record<string, unknown>
+  if (v !== undefined && v !== SPACE_MARK_VERSION) return
   return { ...(typeof name === "string" ? { name } : {}), ...(typeof goal === "string" ? { goal } : {}) }
 }
 
-export function spaceIDOf(session: SessionInfo): string | undefined {
+export function spaceIDOf(session: Pick<SessionInfo, "metadata">): string | undefined {
   const id = orchestrator(session)?.spaceID
   return typeof id === "string" ? id : undefined
 }
@@ -28,7 +36,8 @@ type Metadata = NonNullable<SessionInfo["metadata"]>
 /** Metadata that marks a session as a space, or unmarks it, keeping everything else. */
 export function withSpaceMark(session: SessionInfo, mark: SpaceMark | undefined): Metadata {
   const { space: _, ...rest } = orchestrator(session) ?? {}
-  return { ...session.metadata, orchestrator: (mark ? { ...rest, space: mark } : rest) as Metadata }
+  const space = mark && { v: SPACE_MARK_VERSION, ...mark }
+  return { ...session.metadata, orchestrator: (space ? { ...rest, space } : rest) as Metadata }
 }
 
 export const spaceName = (tree: Pick<SpaceTree, "space" | "mark">) =>
@@ -78,6 +87,11 @@ export function spaceTrees(sessions: readonly SessionInfo[]) {
     for (const root of roots.toSorted((a, b) => a.time.created - b.time.created)) visit(root, 0)
     return { space, mark: spaceMarkOf(space)!, nodes }
   })
+
+  // The space you last worked in comes first.
+  const activity = (tree: SpaceTree) =>
+    Math.max(tree.space.time.updated, ...tree.nodes.map((node) => node.session.time.updated))
+  trees.sort((a, b) => activity(b) - activity(a))
 
   return { trees, members }
 }

@@ -1018,7 +1018,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                     <VerticalTabGroupsControls />
                                   </Show>
                                   <div class="flex min-h-0 flex-1 flex-col gap-1">
-                                    <SpacesSection currentTab={currentTab()} />
+                                    <SpacesSection placement="sidebar" />
                                     <Switch fallback={defaultVerticalTabStrip()}>
                                       <Match when={prototype() && settings.appearance.navigation() === "list"}>
                                         <RecentSessions

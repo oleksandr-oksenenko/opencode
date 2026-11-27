@@ -50,6 +50,7 @@ import { useServer } from "@/runtime/server/current"
 import { reviewGlyphFill, SessionReviewToggle } from "./header/session-header-actions"
 import { createTimelineCache } from "./timeline/cache"
 import { createPanelMotion, holdLandingWidth, panelOpacity, setPanelResizing } from "@/shell/panel-motion"
+import { isReadOnlyChild } from "@/fork/subagents"
 
 export function SessionScreenView(props: { session: SessionModel }) {
   // Link handling for the rest of the screen; each cached timeline provides its own for its session.
@@ -295,7 +296,7 @@ function SessionScreenContent(props: {
 
       const actions = composer.actions.timeline({
         sessionID: source.identity.sessionID,
-        isChild: () => !!source.data.parentID(),
+        isChild: () => isReadOnlyChild(source.data.parentID()),
       })
 
       return (

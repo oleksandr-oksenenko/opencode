@@ -1,5 +1,6 @@
 import type { Accessor } from "solid-js"
 import type { SessionRequestModel } from "../requests/model"
+import { isReadOnlyChild } from "@/fork/subagents"
 
 export function createSessionComposerRegionController(input: {
   state: SessionRequestModel
@@ -20,7 +21,7 @@ export function createSessionComposerRegionController(input: {
     setPromptRef: input.setPromptRef,
     setDockRef: input.setDockRef,
     parentID: input.parentID,
-    child: () => !!input.parentID(),
+    child: () => isReadOnlyChild(input.parentID()),
     showComposer: () => !input.state.blocked() || !!input.parentID(),
   }
 }

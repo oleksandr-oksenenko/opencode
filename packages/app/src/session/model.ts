@@ -12,6 +12,7 @@ import { useSessionLayout } from "./session-layout"
 import { useTabs } from "@/shell/tabs/tabs"
 import { useServer } from "@/runtime/server/current"
 import type { ServerCtx } from "@/runtime/server/runtime"
+import { isReadOnlyChild } from "@/fork/subagents"
 
 const emptyMessages: SessionMessageInfo[] = []
 
@@ -96,7 +97,7 @@ export function useSessionModel() {
       info,
       parent,
       parentID,
-      isChild: createMemo(() => !!parentID()),
+      isChild: createMemo(() => isReadOnlyChild(parentID())),
       status,
       working: createMemo(() => {
         const id = sessionID()

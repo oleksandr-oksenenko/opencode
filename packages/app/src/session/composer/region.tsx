@@ -1,4 +1,5 @@
 import type { SessionUserActions } from "@opencode/session-ui/message"
+import { WorkerPill } from "@/fork/worker-pill"
 import type { ShellOutputInput } from "@opencode/client/promise"
 import { getFilename, sameDirectory } from "@opencode/util/path"
 import { useDialog } from "@opencode/ui/context/dialog"
@@ -621,6 +622,7 @@ export function ActiveSessionComposerRegion(props: {
       above={
         <Show when={!missing() && !props.session.data.isChild()}>
           <SessionComposerLane>
+            <WorkerPill parent={props.session.data.parent()} onOpen={props.model.region.openParent} />
             <SessionActivityChips
               subagents={subagents()}
               shells={shells()}

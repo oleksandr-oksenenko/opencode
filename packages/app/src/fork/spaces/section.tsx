@@ -121,13 +121,14 @@ export function SpaceMenuItem(props: { server: string; session: SessionInfo }) {
   )
 }
 
-export function SpacesSection(props: { spaces: ReturnType<typeof useSpaces>; currentTab: Tab | undefined }) {
+export function SpacesSection(props: { spaces?: ReturnType<typeof useSpaces>; currentTab: Tab | undefined }) {
+  const spaces = props.spaces ?? useSpaces()
   const settings = useSettings()
   const actions = createProjectSessionActions()
   const [collapsed, setCollapsed] = persisted(Persist.global("fork.spaces.collapsed"), Collapsed, {})
 
   const entries = createMemo(() =>
-    props.spaces.perServer().flatMap((entry) => entry.trees.map((tree) => ({ server: entry.server, tree }))),
+    spaces.perServer().flatMap((entry) => entry.trees.map((tree) => ({ server: entry.server, tree }))),
   )
 
   const status = (server: Server, session: SessionInfo) =>

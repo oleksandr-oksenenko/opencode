@@ -34,7 +34,7 @@ import {
   type SidebarStatus,
   type SidebarViewState,
 } from "./sidebar-view"
-import { SpaceMenuItem, SpacesSection, useSpaces } from "@/fork/spaces/section"
+import { SpaceMenuItem, useSpaces } from "@/fork/spaces/section"
 import "./tab-nav.css"
 
 const ViewState = Persistence.struct({
@@ -676,7 +676,6 @@ export function SidebarCustomized(props: {
 
   return (
     <div class="flex min-h-0 flex-1 flex-col [app-region:no-drag]">
-      <SpacesSection spaces={spaces} currentTab={props.currentTab} />
       <div class="flex h-7 shrink-0 items-center gap-1.5 ps-2 pe-1">
         <span class="min-w-0 flex-1 truncate text-[13px] leading-[var(--line-height-compact)] font-medium text-v2-text-text-muted">
           {language.t("sidebar.view.sessions")}

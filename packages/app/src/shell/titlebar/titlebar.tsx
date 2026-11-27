@@ -23,6 +23,7 @@ import { createPinnedLeading, PinMenuItems, PinnedArea, PinsProvider, usePins } 
 import { macVerticalTrafficLights, SidebarToggle } from "@/shell/sidebar-toggle"
 import { SidebarInbox } from "@/shell/titlebar/inbox"
 import { SidebarCustomized, type SidebarStripGrouping } from "@/shell/titlebar/sidebar-customized"
+import { SpacesSection } from "@/fork/spaces/section"
 import { RecentSessions } from "@/shell/titlebar/recent-sessions"
 import { createNavigationSwitch } from "@/shell/tabs/navigation-switch"
 import { makeEventListener } from "@solid-primitives/event-listener"
@@ -1017,6 +1018,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                     <VerticalTabGroupsControls />
                                   </Show>
                                   <div class="flex min-h-0 flex-1 flex-col gap-1">
+                                    <SpacesSection currentTab={currentTab()} />
                                     <Switch fallback={defaultVerticalTabStrip()}>
                                       <Match when={prototype() && settings.appearance.navigation() === "list"}>
                                         <RecentSessions

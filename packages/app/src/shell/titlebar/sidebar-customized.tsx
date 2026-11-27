@@ -34,6 +34,7 @@ import {
   type SidebarStatus,
   type SidebarViewState,
 } from "./sidebar-view"
+import { SpaceMenuItem, SpacesSection, useSpaces } from "@/fork/spaces/section"
 import "./tab-nav.css"
 
 const ViewState = Persistence.struct({
@@ -118,6 +119,8 @@ export function SidebarCustomized(props: {
   const tabs = useTabs()
 
   const actions = createProjectSessionActions()
+
+  const spaces = useSpaces()
 
   createSidebarActivityListener()
 
@@ -283,7 +286,7 @@ export function SidebarCustomized(props: {
       })
     })
 
-    return [...openRows, ...sessionRows]
+    return [...openRows, ...sessionRows].filter((row) => !row.session || !spaces.members(row.server)?.has(row.session.id))
   })
 
   const result = createMemo(() => sidebarView(rows(), state()))
@@ -382,6 +385,7 @@ export function SidebarCustomized(props: {
             depth={rowProps.flat ? 0 : depthOf(value().row, rowByKey())}
             project={avatarOf(value().row, group())}
             onOpen={() => openSession(value().row)}
+            menuItems={() => <SpaceMenuItem server={value().row.server} session={value().session} />}
           />
         )}
       </Show>
@@ -672,6 +676,7 @@ export function SidebarCustomized(props: {
 
   return (
     <div class="flex min-h-0 flex-1 flex-col [app-region:no-drag]">
+      <SpacesSection spaces={spaces} currentTab={props.currentTab} />
       <div class="flex h-7 shrink-0 items-center gap-1.5 ps-2 pe-1">
         <span class="min-w-0 flex-1 truncate text-[13px] leading-[var(--line-height-compact)] font-medium text-v2-text-text-muted">
           {language.t("sidebar.view.sessions")}
